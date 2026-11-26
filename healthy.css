@@ -1,0 +1,25 @@
+.health-intro{border-color:#36594f;background:#162620}
+.health-intro h2{font-size:25px;margin:0 0 .3rem}
+.health-intro p{margin:.35rem 0;color:#d0e5d8}
+.health-filters,.health-meta{display:flex;gap:8px;flex-wrap:wrap}
+.health-filters{margin:0 0 12px}
+.health-filter,.health-copy{min-height:44px;cursor:pointer}
+.health-filter[aria-pressed=true]{background:#c7edda;color:#13271e;border-color:#c7edda;font-weight:750}
+.health-controls{display:flex;align-items:center;gap:10px;margin:10px 0 14px}
+.health-controls select{font:inherit;min-height:44px;color:var(--text);background:var(--card);border:1px solid #77777e;border-radius:9px;padding:5px 10px}
+.health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.health-card{margin:0;min-width:0}
+.health-card h3{margin:.25rem 0 .55rem;font-size:20px;line-height:1.2}
+.health-card h4{margin:.7rem 0 .2rem}
+.health-card ul,.health-card ol{margin:.25rem 0 .75rem;padding-left:1.4rem}
+.health-card li+li{margin-top:.3rem}
+.health-card p{margin:.65rem 0;color:#dedee0}
+.health-protein{background:#244a3a;color:#d8f4e4}
+.health-swap{color:#c6c6cd;font-size:.84rem}
+.health-card details{border-top:1px solid #39393f;padding-top:.5rem}
+.health-card summary{padding:.4rem 0;color:#d8f4e4}
+.health-notes{margin:14px 0;color:#c4c4ca;font-size:.86rem}
+.health-notes a{color:#bef0d8}
+.health-copy-fallback{display:block;width:100%;min-height:140px;background:#f7f7f5;color:#111;font:inherit}
+#healthy :focus-visible{outline:2px solid #d7ffe8;outline-offset:3px}
+@media(max-width:570px){.health-grid{grid-template-columns:1fr}}

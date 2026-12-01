@@ -80,18 +80,19 @@
 </section>
 </section>
 <section id="tasks" class="household-board" aria-labelledby="tasks-title" hidden>
-<div class="section-head"><div><p>LESS “I THOUGHT YOU HAD IT”</p><h2 id="tasks-title">Honey-Do List</h2></div></div>
-<p class="house-intro">For the errands and chores that don’t need a calendar event.</p>
+<div class="section-head"><div><p>THE BIG STUFF WE KEEP PUTTING OFF</p><h2 id="tasks-title">Honey-Do List</h2></div></div>
+<p class="house-intro">For bigger projects like painting the stairwell or replacing the patio door, not the everyday chores. Give each project an owner and a clear next step.</p>
+<section class="card household-card" aria-label="Honey-Do projects"><div id="task-items"></div></section>
 <section class="card household-card">
-<h3>Add a task</h3>
-<form id="tasks-form" class="house-form">
-<label class="span-two">Task<input name="title" maxlength="180" placeholder="e.g. Change the air filter" required></label>
-<label>Assigned to<select name="assigned_to"><option value="both">Both</option><option value="one">Spouse 1</option><option value="two">Spouse 2</option></select></label>
-<label>Due <span class="optional">(optional)</span><input name="event_date" type="date" min="2000-01-01" max="2099-12-31"></label>
-<div class="house-actions span-two"><button class="btn primary" type="submit">Add task</button></div>
+<h3 id="project-form-title">Add a project</h3>
+<form id="tasks-form" class="house-form" aria-labelledby="project-form-title">
+<label class="span-two">Project<input name="title" maxlength="180" placeholder="e.g. Paint the stairwell" required></label>
+<label>Owner<select name="assigned_to"><option value="both">Both</option><option value="one">Spouse 1</option><option value="two">Spouse 2</option></select></label>
+<label>Target date <span class="optional">(optional)</span><input name="event_date" type="date" min="2000-01-01" max="2099-12-31"></label>
+<label class="span-two">Next step <span class="optional">(optional)</span><textarea name="note" maxlength="500" rows="2" placeholder="e.g. Pick a color and measure the walls"></textarea></label>
+<div class="house-actions span-two"><button class="btn primary" id="save-project" type="submit">Add project</button><button class="btn" id="cancel-project" type="button" hidden>Cancel editing</button></div>
 </form>
 </section>
-<section class="card household-card" aria-label="Honey-Do items"><div id="task-items"></div></section>
 </section>
 </main>
 <div class="sync-strip" aria-label="Household sharing">

@@ -43,3 +43,6 @@ input,select,textarea{accent-color:var(--mint)}
 @media(max-width:600px){.calendar-layout{grid-template-columns:1fr;gap:0}.spouse-wrap{padding-left:12px;padding-right:12px}.household-card{padding:12px}.spouse-hero{padding-top:20px}.house-row .row-actions{flex-direction:column}}
 @media(max-width:360px){.month-days,.month-labels{gap:2px}.day-button{height:42px}.house-form{gap:8px}.quick-form>div{grid-template-columns:1fr}.quick-form .btn{justify-self:start}}
 .mode-chip{margin-left:auto;padding:5px 7px;border:1px solid #738576;border-radius:99px;color:#e5f1e7;font-size:.63rem;letter-spacing:.06em;white-space:nowrap}
+
+.project-row{align-items:flex-start}.project-row .row-actions{justify-content:flex-end}.project-row .row-title{font-size:1.02rem}.project-row.is-done .row-title{text-decoration:none}.completed-projects{border-top:1px solid var(--line);margin-top:14px;padding-top:9px}.completed-projects summary{padding:8px 0;color:var(--muted);font-weight:700;cursor:pointer}.completed-projects summary:focus-visible{outline-offset:1px}
+@media(max-width:600px){.project-row{display:block}.project-row .row-actions{margin-top:6px;flex-direction:row;justify-content:flex-start}}

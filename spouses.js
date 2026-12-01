@@ -15,6 +15,7 @@
   let focusedDate=today();
   let displayedMonth=focusedDate.slice(0,7);
   let editing=null;
+  let editingProject=null;
   let busy=false;
   let previousSnapshot='';
   const activeRows=k=>items.filter(v=>v.kind===k);
@@ -54,30 +55,79 @@
     catch(error) {tell(error?.message||'Couldn’t complete the change. Try again.');return false;}
     finally {busy=false;render();}
   }
-  function handleDelete(row) {
+  async function handleDelete(row) {
     if(!confirm('Remove “'+row.title+'”?'))return;
-    void execute(()=>store.mutate('delete',row),'Removed from the '+({shop:'shopping list',event:'calendar',task:'task list'}[row.kind])+'.');
+    const ok=await execute(()=>store.mutate('delete',row),'Removed from the '+({shop:'shopping list',event:'calendar',task:'Honey-Do List'}[row.kind])+'.');
+    if(ok&&editingProject?.id===row.id)resetProjectEditor();
   }
-  function listRow(list,row) {
-    const li=add(list,'li',null,'house-row'+(row.done?' is-done':''));
-    const label=add(li,'label');
-    const check=add(label,'input');
-    check.type='checkbox';check.checked=row.done;check.disabled=busy;
-    check.addEventListener('change',()=>void execute(()=>store.mutate('update',row,{done:check.checked}),check.checked?'Marked done.':'Marked not done.'));
-    const info=add(label,'span',null,'row-info');add(info,'span',row.title,'row-title');
-    if(row.kind==='task'){
-      const line=[owners[row.assigned_to]||owners.both];
-      if(row.event_date)line.push('Due '+dateLabel(row.event_date,'medium'));
-      add(info,'span',line.join(' · '),'line-meta');
-    }
-    button(li,'Remove',()=>handleDelete(row),'Remove '+row.title);
-  }
-  function renderList(kind,id,empty) {
-    const root=byId(id);
+  function renderShopping(){
+    const root=byId('shopping-items');
     root.replaceChildren();
-    const rows=activeRows(kind).sort((a,b)=>Number(a.done)-Number(b.done)||(kind==='task'?(a.event_date||'9999').localeCompare(b.event_date||'9999'):0)||String(a.created_at).localeCompare(b.created_at));
-    if(!rows.length){add(root,'p',empty,'empty-house');return;}
-    const list=add(root,'ul',null,'house-items');rows.forEach(row=>listRow(list,row));
+    const rows=activeRows('shop').sort((a,b)=>Number(a.done)-Number(b.done)||String(a.created_at).localeCompare(b.created_at));
+    if(!rows.length){add(root,'p','Nothing extra on the list yet.','empty-house');return;}
+    const list=add(root,'ul',null,'house-items');
+    for(const row of rows){
+      const li=add(list,'li',null,'house-row'+(row.done?' is-done':''));
+      const label=add(li,'label');
+      const check=add(label,'input');
+      check.type='checkbox';check.checked=row.done;check.disabled=busy;
+      check.addEventListener('change',()=>void execute(()=>store.mutate('update',row,{done:check.checked}),check.checked?'Marked done.':'Marked not done.'));
+      const info=add(label,'span',null,'row-info');add(info,'span',row.title,'row-title');
+      button(li,'Remove',()=>handleDelete(row),'Remove '+row.title);
+    }
+  }
+  function renderProjects(){
+    const root=byId('task-items');
+    root.replaceChildren();
+    const rows=activeRows('task').sort((a,b)=>(a.event_date||'9999').localeCompare(b.event_date||'9999')||String(a.created_at).localeCompare(b.created_at));
+    const open=rows.filter(row=>!row.done);
+    const completed=rows.filter(row=>row.done);
+    function section(parent,projects){
+      const list=add(parent,'ul',null,'house-items');
+      for(const row of projects){
+        const li=add(list,'li',null,'house-row project-row'+(row.done?' is-done':''));
+        const info=add(li,'div',null,'row-info');
+        add(info,'h4',row.title,'row-title');
+        const details=['Owner: '+(owners[row.assigned_to]||owners.both)];
+        if(row.event_date)details.push('Target: '+dateLabel(row.event_date,'medium'));
+        add(info,'span',details.join(' · '),'line-meta');
+        if(row.note){
+          const note=add(info,'p',null);
+          add(note,'strong','Next: ');
+          note.append(document.createTextNode(row.note));
+        }
+        const actions=add(li,'div',null,'row-actions');
+        button(actions,row.done?'Reopen':'Mark done',()=>void execute(()=>store.mutate('update',row,{done:!row.done}),row.done?'Project reopened.':'Project completed.'),(row.done?'Reopen ':'Mark done: ')+row.title);
+        button(actions,'Edit',()=>openProjectEditor(row),'Edit '+row.title).dataset.editProject=row.id;
+        button(actions,'Remove',()=>void handleDelete(row),'Remove '+row.title);
+      }
+    }
+    add(root,'h3',open.length?'Open projects ('+open.length+')':'Open projects');
+    if(open.length)section(root,open);else add(root,'p','No open projects. Add one below when you’re ready.','empty-house');
+    if(completed.length){
+      const completedList=add(root,'details',null,'completed-projects');
+      completedList.open=showCompleted;
+      add(completedList,'summary','Completed ('+completed.length+')');
+      completedList.addEventListener('toggle',e=>{if(e.currentTarget.isConnected)showCompleted=e.currentTarget.open;});
+      section(completedList,completed);
+    }
+  }
+  let showCompleted=false;
+  function resetProjectEditor(){
+    editingProject=null;
+    byId('tasks-form').reset();
+    byId('project-form-title').textContent='Add a project';
+    byId('save-project').textContent='Add project';
+    byId('cancel-project').hidden=true;
+  }
+  function openProjectEditor(row){
+    editingProject=row;
+    const form=byId('tasks-form');
+    for(const field of ['title','assigned_to','event_date','note'])form.elements[field].value=row[field]??'';
+    byId('project-form-title').textContent='Edit project';
+    byId('save-project').textContent='Save project';
+    byId('cancel-project').hidden=false;
+    form.elements.title.focus();
   }
   function adjustMonth(offset){
     const d=dateAt(displayedMonth+'-01');d.setUTCMonth(d.getUTCMonth()+offset);
@@ -172,8 +222,8 @@
     if(mode==='shared')byId('auth-panel').hidden=true;
   }
   function render(){
-    renderList('shop','shopping-items','Nothing extra on the list yet.');
-    renderList('task','task-items','No household tasks yet.');
+    renderShopping();
+    renderProjects();
     renderCalendar();
     setSyncIndicator(store.snapshot());
   }
@@ -184,7 +234,7 @@
     const modeChanged=mode!==state.mode;
     items=Array.isArray(rows)?rows:[];
     mode=state.mode;
-    if(modeChanged){resetEditor();tell('');}
+    if(modeChanged){resetEditor();resetProjectEditor();showCompleted=false;tell('');}
     render();
   }
   function uuid() {
@@ -203,9 +253,12 @@
       }
       row.assigned_to=Object.hasOwn(owners,raw.assigned_to)?raw.assigned_to:'both';
     }
+    if(kind!=='shop'){
+      row.note=String(raw.note||'').trim()||null;
+      if((row.note?.length||0)>500)throw Error('Keep the notes or next step under 500 characters.');
+    }
     if(kind==='event'){
       if(!row.event_date)throw Error('Choose a date for this event.');
-      row.note=String(raw.note||'').trim()||null;
       row.start_time=raw.start_time||null;row.end_time=raw.end_time||null;
       if(row.end_time&&(!row.start_time||row.end_time<=row.start_time))throw Error('Enter a start time before the end time. For overnight plans, add a second event.');
     }
@@ -218,7 +271,20 @@
     if(await execute(()=>store.mutate('create',row),done)){f.reset();f.elements.title.focus();}
   });
   newRow('shopping-form','shop','Added to the shopping list.');
-  newRow('tasks-form','task','Task added.');
+  byId('tasks-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const f=e.currentTarget;
+    let row;
+    try{row=fields(f,'task');}catch(error){tell(error.message);return;}
+    const existing=editingProject;
+    const {title,note,event_date,assigned_to}=row;
+    if(await execute(()=>existing?store.mutate('update',existing,{title,note,event_date,assigned_to}):store.mutate('create',row),existing?'Project updated.':'Project added.')){
+      resetProjectEditor();
+      if(existing)byId('task-items').querySelector('[data-edit-project="'+CSS.escape(existing.id)+'"]')?.focus();
+      else f.elements.title.focus();
+    }
+  });
+  byId('cancel-project').addEventListener('click',()=>{resetProjectEditor();byId('tasks-form').elements.title.focus();});
   byId('calendar-form').addEventListener('submit',async e=>{
     e.preventDefault();
     let row;

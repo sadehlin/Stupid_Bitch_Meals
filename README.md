@@ -1,6 +1,6 @@
 # Stupid Spouses
 
-Private household hub, staged in the existing Stupid Bitch Meals source. **What Should We Eat?** retains Tonight, Healthy Swaps, recipes, favorites/ratings, Use First, and meal-plan groceries with the existing meal service and storage. **Shopping List** adds manual items alongside the existing meal groceries. **Shared Calendar** is for household events entered by hand; month/day navigation, notes, optional Eastern times, editing, deletion, and an optional .ics file download are supported. **Honey-Do List** has assignments, optional due dates and completion checkboxes. A downloaded file is not a live calendar subscription.
+Private household hub, staged in the existing Stupid Bitch Meals source. **What Should We Eat?** retains Tonight, Healthy Swaps, recipes, favorites/ratings, Use First, and meal-plan groceries with the existing meal service and storage. **Shopping List** adds manual items alongside the existing meal groceries. **Shared Calendar** is for household events entered by hand; month/day navigation, notes, optional Eastern times, editing, deletion, and an optional .ics file download are supported. **Honey-Do List** is for larger household projects, with an owner, optional target date, editable next step, and a completed history. Existing task records and local storage are unchanged; older entries show up as projects without requiring a migration. A downloaded file is not a live calendar subscription.
 
 ## Run and test
 
